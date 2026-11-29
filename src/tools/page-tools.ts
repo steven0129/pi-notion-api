@@ -53,14 +53,14 @@ export class NotionPageTools {
 					}
 					if (params.markdown) body.markdown = params.markdown;
 					const result = await client.request("POST", "/pages", body, signal);
-					return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+					return { content: [{ type: "text" as const, text: result }], details: {} };
 				}
 
 				if (!params.pageId) throw new Error("pageId is required for this action.");
 				const path = `/pages/${encodeURIComponent(params.pageId)}`;
 				if (params.action === "retrieve") {
 					const result = await client.request("GET", path, undefined, signal);
-					return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+					return { content: [{ type: "text" as const, text: result }], details: {} };
 				}
 				if (params.action === "update") {
 					if (!params.properties_json) throw new Error("properties_json is required.");
@@ -69,15 +69,15 @@ export class NotionPageTools {
 						throw new Error("properties_json must be a JSON object.");
 					}
 					const result = await client.request("PATCH", path, { properties: { ...properties } }, signal);
-					return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+					return { content: [{ type: "text" as const, text: result }], details: {} };
 				}
 				if (params.action === "trash") {
 					await confirmTrash(ctx, `Move page ${params.pageId} to the Notion trash?`);
 					const result = await client.request("PATCH", path, { in_trash: true }, signal);
-					return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+					return { content: [{ type: "text" as const, text: result }], details: {} };
 				}
 				const result = await client.request("PATCH", path, { in_trash: false }, signal);
-				return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+				return { content: [{ type: "text" as const, text: result }], details: {} };
 			},
 		});
 	}

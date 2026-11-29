@@ -23,7 +23,7 @@ export class NotionSearchTools {
 				if (params.startCursor) body.start_cursor = params.startCursor;
 				if (params.objectType) body.filter = { property: "object", value: params.objectType };
 				const result = await client.request("POST", "/search", body, signal);
-				return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+				return { content: [{ type: "text" as const, text: result }], details: {} };
 			},
 		});
 	}

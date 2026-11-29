@@ -33,14 +33,14 @@ export class NotionPageContentTools {
 						start_cursor: params.startCursor || undefined,
 					});
 					const result = await client.request("GET", childrenPath, undefined, signal);
-					return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+					return { content: [{ type: "text" as const, text: result }], details: {} };
 				}
 				if (params.action === "append") {
 					if (!params.children_json) throw new Error("children_json is required.");
 					const children: unknown = JSON.parse(params.children_json);
 					if (!Array.isArray(children)) throw new Error("children_json must be a JSON array.");
 					const result = await client.request("PATCH", `${path}/children`, { children }, signal);
-					return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+					return { content: [{ type: "text" as const, text: result }], details: {} };
 				}
 				if (params.action === "update") {
 					if (!params.block_json) throw new Error("block_json is required.");
@@ -50,11 +50,11 @@ export class NotionPageContentTools {
 					}
 					const blockFields: Record<string, unknown> = { ...block };
 					const result = await client.request("PATCH", path, blockFields, signal);
-					return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+					return { content: [{ type: "text" as const, text: result }], details: {} };
 				}
 				await confirmTrash(ctx, `Move block ${params.blockId} to the Notion trash?`);
 				const result = await client.request("DELETE", path, undefined, signal);
-				return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+				return { content: [{ type: "text" as const, text: result }], details: {} };
 			},
 		});
 	}

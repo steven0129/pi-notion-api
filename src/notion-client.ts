@@ -1,3 +1,5 @@
+import { dumps } from "@zenoaihq/tson";
+
 const API_BASE = "https://api.notion.com/v1";
 const NOTION_VERSION = "2026-03-11";
 
@@ -19,7 +21,7 @@ export class NotionClient {
 		path: string,
 		body?: JsonObject,
 		signal?: AbortSignal,
-	): Promise<unknown> {
+	): Promise<string> {
 		const token = process.env.NOTION_API_KEY;
 		if (!token) throw new Error("NOTION_API_KEY is not set in the environment.");
 
@@ -45,6 +47,6 @@ export class NotionClient {
 		if (!response.ok) {
 			throw new Error(`Notion API error ${response.status}: ${text || response.statusText}`);
 		}
-		return data;
+		return dumps(data);
 	}
 }

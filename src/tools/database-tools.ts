@@ -59,7 +59,7 @@ export class NotionDatabaseTools {
 						body.description = description;
 					}
 					const result = await client.request("POST", "/databases", body, signal);
-					return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+					return { content: [{ type: "text" as const, text: result }], details: {} };
 				}
 
 				if (params.action === "retrieve_data_source" || params.action === "update_data_source" || params.action === "query") {
@@ -67,7 +67,7 @@ export class NotionDatabaseTools {
 					const sourcePath = `/data_sources/${encodeURIComponent(params.dataSourceId)}`;
 					if (params.action === "retrieve_data_source") {
 						const result = await client.request("GET", sourcePath, undefined, signal);
-						return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+						return { content: [{ type: "text" as const, text: result }], details: {} };
 					}
 					if (params.action === "update_data_source") {
 						if (!params.properties_json) throw new Error("properties_json is required.");
@@ -76,7 +76,7 @@ export class NotionDatabaseTools {
 							throw new Error("properties_json must be a JSON object.");
 						}
 						const result = await client.request("PATCH", sourcePath, { properties: { ...properties } }, signal);
-						return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+						return { content: [{ type: "text" as const, text: result }], details: {} };
 					}
 					const body: Record<string, unknown> = {};
 					if (params.filter_json) {
@@ -94,14 +94,14 @@ export class NotionDatabaseTools {
 					if (params.startCursor) body.start_cursor = params.startCursor;
 					if (params.pageSize !== undefined) body.page_size = params.pageSize;
 					const result = await client.request("POST", `${sourcePath}/query`, body, signal);
-					return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+					return { content: [{ type: "text" as const, text: result }], details: {} };
 				}
 
 				if (!params.databaseId) throw new Error("databaseId is required for this action.");
 				const path = `/databases/${encodeURIComponent(params.databaseId)}`;
 				if (params.action === "retrieve") {
 					const result = await client.request("GET", path, undefined, signal);
-					return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+					return { content: [{ type: "text" as const, text: result }], details: {} };
 				}
 				if (params.action === "update") {
 					const body: Record<string, unknown> = {};
@@ -117,15 +117,15 @@ export class NotionDatabaseTools {
 					}
 					if (Object.keys(body).length === 0) throw new Error("Provide title_json or description_json to update.");
 					const result = await client.request("PATCH", path, body, signal);
-					return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+					return { content: [{ type: "text" as const, text: result }], details: {} };
 				}
 				if (params.action === "trash") {
 					await confirmTrash(ctx, `Move database ${params.databaseId} to the Notion trash?`);
 					const result = await client.request("PATCH", path, { in_trash: true }, signal);
-					return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+					return { content: [{ type: "text" as const, text: result }], details: {} };
 				}
 				const result = await client.request("PATCH", path, { in_trash: false }, signal);
-				return { content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) ?? "null" }], details: {} };
+				return { content: [{ type: "text" as const, text: result }], details: {} };
 			},
 		});
 	}
